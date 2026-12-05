@@ -82,4 +82,13 @@ project.addTask('integ', {
   ],
 });
 
+// projen hardcodes pull_request_target for the PR title lint, which GitHub
+// now blocks on public repos by default. The job only reads the PR title,
+// so plain pull_request (read-only token, no secrets) is sufficient.
+const prLintFile = project.github?.tryFindWorkflow('pull-request-lint')?.file;
+prLintFile?.addDeletionOverride('on.pull_request_target');
+prLintFile?.addOverride('on.pull_request', {
+  types: ['labeled', 'opened', 'synchronize', 'reopened', 'ready_for_review', 'edited'],
+});
+
 project.synth();
